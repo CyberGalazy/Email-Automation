@@ -1,0 +1,14 @@
+{
+  "name": "email-automation",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "send": "node send-emails.js"
+  },
+  "dependencies": {
+    "csv-parse": "^7.0.3",
+    "dotenv": "^16.4.7",
+    "nodemailer": "^10.6.2"
+  }
+}

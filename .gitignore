@@ -1,0 +1,6 @@
+.env
+node_modules/
+*.pdf
+recipients.csv
+sent-log.json
+sent-log.json.tmp
