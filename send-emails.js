@@ -14,7 +14,7 @@ import "dotenv/config";
 const directory = path.dirname(fileURLToPath(import.meta.url));
 const csvPath = path.resolve(directory, process.argv[2] ?? "recipients.csv");
 const sentLogPath = path.join(directory, "sent-log.json");
-const subject =
+const regularSubject =
   "Exploring Internship or Full-Time Opportunities in Business Roles";
 
 function requiredEnv(name) {
@@ -35,6 +35,21 @@ function getPositiveInteger(name, defaultValue) {
 
 function normalizeHeader(header) {
   return header.trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+function isHiringTeamRecipient(recipient) {
+  return recipient.firstName?.trim().toLowerCase() === "hiring team";
+}
+
+function getSubject(recipient) {
+  if (!isHiringTeamRecipient(recipient)) {
+    return regularSubject;
+  }
+
+  const company = recipient.company?.trim();
+  return company
+    ? `Exploring Opportunities at ${company}`
+    : "Exploring Career Opportunities";
 }
 
 function readRecipients() {
@@ -147,6 +162,22 @@ function saveSentLog(log) {
 }
 
 function createMessage(recipient, senderName) {
+  if (isHiringTeamRecipient(recipient)) {
+    const company = recipient.company?.trim();
+    const companyLine = company ? ` at ${company}` : "";
+
+    return [
+      "Dear Hiring Team,",
+      "",
+      `I hope you're well. I'm reaching out to inquire about current or upcoming opportunities${companyLine}. I'm particularly interested in business development, product development, or related business roles.`,
+      "",
+      "I've attached my resume for your consideration. I'd welcome the opportunity to discuss how I might contribute to your team. Thank you for your time.",
+      "",
+      "Regards,",
+      senderName,
+    ].join("\n");
+  }
+
   const fullName = [recipient.firstName, recipient.lastName]
     .filter(Boolean)
     .join(" ")
@@ -184,9 +215,9 @@ async function main() {
 
   if (!sendEnabled) {
     console.log("Dry run only. No emails were sent.");
-    console.log(`Would send ${batch.length} email(s) with subject: ${subject}`);
+    console.log(`Would send ${batch.length} email(s):`);
     for (const recipient of batch) {
-      console.log(`  ${recipient.email}`);
+      console.log(`  ${recipient.email} | ${getSubject(recipient)}`);
     }
     if (pending.length > batch.length) {
       console.log(
@@ -217,7 +248,7 @@ async function main() {
     const result = await transporter.sendMail({
       from: { name: senderName, address },
       to: recipient.email,
-      subject,
+      subject: getSubject(recipient),
       text: createMessage(recipient, senderName),
       attachments: [resumeAttachment],
     });

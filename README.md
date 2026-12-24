@@ -8,6 +8,11 @@ Only `Email` is required. Duplicate company columns are accepted; the first
 company value is used. It also accepts the earlier `name` and `company` column
 names.
 
+For a shared inbox, put `Hiring Team` in `First Name` and leave `Last Name` and
+`Title` blank. These rows use a separate opportunity-focused email beginning
+`Dear Hiring Team,`; the subject and message include the company name when
+provided. Other rows keep the personalized internship/full-time email.
+
 ## Setup
 
 1. Install Node.js.
